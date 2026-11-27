@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- ==========================================================
+     index.html — "โครง" ของหน้าแอป
+     บอกว่าหน้าจอมีอะไรบ้าง: หัวแอป, ที่แสดงรูป, การตั้งค่า, ปุ่มสร้าง PDF
+     ========================================================== -->
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <!-- ทำให้หน้าเว็บพอดีจอมือถือ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>รูปเป็น PDF</title>
+  <meta name="description" content="แปลงรูปเป็นไฟล์ PDF ในเครื่องคุณ รวดเร็ว ไม่ต้องอัปโหลด">
+  <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16140F" media="(prefers-color-scheme: dark)">
+  <!-- ข้อมูลสำหรับ "ติดตั้งลงหน้าจอหลัก" -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="รูปเป็น PDF">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ชุดไอคอน (วาดเอง) — เรียกใช้ด้วย <svg><use href="#ชื่อ"></svg> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-photos" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="M3.5 17.5l5-5 4 4 2.5-2.5 5.5 5"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.6"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 4v4.5H15"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5v6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-6"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 20h15"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ===== หัวแอป ===== -->
+  <header class="top">
+    <h1>รูปเป็น PDF</h1>
+    <p class="promise"><svg class="ic"><use href="#i-lock"/></svg>รูปไม่ออกจากเครื่องคุณ</p>
+  </header>
+
+  <main>
+    <!-- ===== หน้าจอว่าง (ตอนยังไม่มีรูป) ===== -->
+    <section id="empty" class="empty">
+      <div class="paper-stack" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h2>เพิ่มรูปเพื่อเริ่มต้น</h2>
+      <p>เลือกได้หลายรูปพร้อมกัน แต่ละรูปจะเป็นหนึ่งหน้า</p>
+      <div class="add-buttons">
+        <button class="btn btn-primary" data-pick="gallery"><svg class="ic"><use href="#i-photos"/></svg>เลือกรูป</button>
+        <button class="btn btn-secondary" data-pick="camera"><svg class="ic"><use href="#i-camera"/></svg>ถ่ายรูป</button>
+      </div>
+      <p class="desk-hint">บนคอม: ลากรูปมาวางที่นี่ หรือกด Ctrl+V</p>
+    </section>
+
+    <!-- ===== รายการหน้า (app.js จะสร้างการ์ดใส่ตรงนี้) ===== -->
+    <section id="pages-area" hidden>
+      <div class="area-head">
+        <h2 id="page-count">0 หน้า</h2>
+        <button class="btn btn-text" data-pick="gallery"><svg class="ic"><use href="#i-plus"/></svg>เพิ่มรูป</button>
+      </div>
+      <ol id="pages" class="pages"></ol>
+
+      <!-- ===== การตั้งค่า (กดเปิด/ปิดได้) ===== -->
+      <details class="settings" id="settings">
+        <summary><svg class="ic"><use href="#i-sliders"/></svg>ตั้งค่า PDF <span id="settings-summary" class="summary-value"></span></summary>
+        <fieldset>
+          <legend>ขนาดกระดาษ</legend>
+          <div class="segmented">
+            <label><input type="radio" name="pageSize" value="a4" checked><span>A4</span></label>
+            <label><input type="radio" name="pageSize" value="letter"><span>Letter</span></label>
+            <label><input type="radio" name="pageSize" value="fit"><span>พอดีรูป</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>ขอบกระดาษ</legend>
+          <div class="segmented">
+            <label><input type="radio" name="margin" value="none"><span>ไม่มี</span></label>
+            <label><input type="radio" name="margin" value="small" checked><span>แคบ</span></label>
+            <label><input type="radio" name="margin" value="large"><span>กว้าง</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>ขนาดไฟล์</legend>
+          <div class="segmented">
+            <label><input type="radio" name="quality" value="high"><span>คมชัด</span></label>
+            <label><input type="radio" name="quality" value="medium" checked><span>ปานกลาง</span></label>
+            <label><input type="radio" name="quality" value="small"><span>เล็กสุด</span></label>
+          </div>
+        </fieldset>
+        <label class="field">
+          <span>ชื่อไฟล์</span>
+          <span class="name-input"><input id="file-name" type="text" autocomplete="off" spellcheck="false"><span class="ext">.pdf</span></span>
+        </label>
+      </details>
+    </section>
+  </main>
+
+  <!-- ===== แถบล่าง: ปุ่มสร้าง PDF และผลลัพธ์ ===== -->
+  <footer class="dock" id="dock" hidden>
+    <div id="result" class="result" hidden>
+      <div class="result-info">
+        <strong id="result-name">เอกสาร.pdf</strong>
+        <span id="result-meta">0 หน้า · 0 KB</span>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-secondary" id="save-btn"><svg class="ic"><use href="#i-download"/></svg>บันทึก</button>
+        <button class="btn btn-primary" id="share-btn"><svg class="ic"><use href="#i-share"/></svg>แชร์</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-big" id="make-btn">สร้าง PDF</button>
+  </footer>
+
+  <!-- ข้อความแจ้งเตือนสั้น ๆ (โปรแกรมอ่านหน้าจอก็อ่านได้) -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ช่องเลือกไฟล์ (ซ่อนไว้ กดผ่านปุ่มสวย ๆ ด้านบนแทน) -->
+  <input id="gallery-input" type="file" accept="image/*" multiple hidden>
+  <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+
+  <!-- โหลดโค้ด: pdf.js ก่อน แล้วจึง app.js ที่เรียกใช้มัน -->
+  <script src="pdf.js"></script>
+  <script src="utils.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

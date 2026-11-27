@@ -1,0 +1,16 @@
+{
+  "name": "รูปเป็น PDF",
+  "short_name": "รูปเป็น PDF",
+  "description": "แปลงรูปเป็นไฟล์ PDF ในเครื่องคุณ รวดเร็ว ไม่ต้องอัปโหลด",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F1EA",
+  "theme_color": "#F4F1EA",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
